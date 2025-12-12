@@ -268,28 +268,30 @@ namespace gamescope
         if ( !pszPatchedEdidPath )
             return;
 
-        std::span<const uint8_t> pEdidToWrite = pEdid;
+        // std::span<const uint8_t> pEdidToWrite = pEdid;
 
-        auto oPatchedEdid = PatchEdid( pEdid, hdrInfo, bRotate );
-        if ( oPatchedEdid )
-            pEdidToWrite = std::span<const uint8_t>{ oPatchedEdid->begin(), oPatchedEdid->end() };
+        // auto oPatchedEdid = PatchEdid( pEdid, hdrInfo, bRotate );
+        // if ( oPatchedEdid )
+        //     pEdidToWrite = std::span<const uint8_t>{ oPatchedEdid->begin(), oPatchedEdid->end() };
 
-        char szTmpFilename[PATH_MAX];
-        snprintf( szTmpFilename, sizeof( szTmpFilename ), "%s.tmp", pszPatchedEdidPath );
+        // char szTmpFilename[PATH_MAX];
+        // snprintf( szTmpFilename, sizeof( szTmpFilename ), "%s.tmp", pszPatchedEdidPath );
 
-        FILE *pFile = fopen( szTmpFilename, "wb" );
-        if ( !pFile )
-        {
-            edid_log.errorf( "Couldn't open file: %s", szTmpFilename );
-            return;
-        }
+        // FILE *pFile = fopen( szTmpFilename, "wb" );
+        // if ( !pFile )
+        // {
+        //     edid_log.errorf( "Couldn't open file: %s", szTmpFilename );
+        //     return;
+        // }
 
         fwrite( pEdidToWrite.data(), 1, pEdidToWrite.size(), pFile );
         fflush( pFile );
         fclose( pFile );
 
+        fs::copy_file("/sys/class/drm/card1-eDP-1/edid", pszPatchedEdidPath, fs::copy_options::overwrite_existing);
+
         // Flip it over.
-        rename( szTmpFilename, pszPatchedEdidPath );
+        // rename( szTmpFilename, pszPatchedEdidPath );
         edid_log.infof( "Wrote new edid to: %s", pszPatchedEdidPath );
     }
 
